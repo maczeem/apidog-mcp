@@ -17,6 +17,7 @@ Create `.apidog.json` in your project root:
 ```json
 {
   "accessToken": "adgp_your_token_here",
+  "apiBaseUrl": "https://api.eu.apidog.com",
   "projectId": "1234567",
   "modules": {
     "backend": 1234,
@@ -24,6 +25,8 @@ Create `.apidog.json` in your project root:
   }
 }
 ```
+
+`apiBaseUrl` is optional and defaults to `https://api.apidog.com`. Set it to `https://api.eu.apidog.com` when using Apidog Europe.
 
 Add `.apidog.json` to your `.gitignore` to keep secrets out of version control.
 
@@ -78,6 +81,7 @@ Set these in your shell or CI environment:
 | Variable | Description |
 |---|---|
 | `APIDOG_ACCESS_TOKEN` | Apidog personal access token |
+| `APIDOG_API_BASE_URL` | Optional Apidog API base URL (default `https://api.apidog.com`; use `https://api.eu.apidog.com` for Apidog Europe) |
 | `APIDOG_PROJECT_ID` | Apidog project ID |
 | `APIDOG_MODULES` | JSON map of module names to IDs (e.g. `{"api":123}`) |
 
@@ -89,6 +93,7 @@ Set these in your shell or CI environment:
       "args": ["-y", "@lstpsche/apidog-mcp"],
       "env": {
         "APIDOG_ACCESS_TOKEN": "${APIDOG_ACCESS_TOKEN}",
+        "APIDOG_API_BASE_URL": "${APIDOG_API_BASE_URL}",
         "APIDOG_PROJECT_ID": "${APIDOG_PROJECT_ID}",
         "APIDOG_MODULES": "${APIDOG_MODULES}"
       }
@@ -111,7 +116,7 @@ This means `.apidog.json` works reliably even when the MCP server is started fro
 
 ### Resolution order
 
-Environment variables take precedence over `.apidog.json` for the `"default"` project. You can mix both — for example, keep `projectId` and `modules` in `.apidog.json` and set `APIDOG_ACCESS_TOKEN` via environment for security.
+Environment variables take precedence over `.apidog.json` for the `"default"` project and for `apiBaseUrl`. You can mix both — for example, keep `projectId`, `modules`, and `apiBaseUrl` in `.apidog.json` and set `APIDOG_ACCESS_TOKEN` via environment for security.
 
 ### Where to find your credentials
 

@@ -10,7 +10,7 @@ import type {
 } from './types.js';
 import { HTTP_METHODS, emptyCounters, mergeCounters } from './types.js';
 
-const BASE_URL = 'https://api.apidog.com';
+const DEFAULT_BASE_URL = 'https://api.apidog.com';
 const API_VERSION = '2024-03-28';
 
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503]);
@@ -33,10 +33,12 @@ export interface ImportPostmanOptions {
 export class ApidogClient {
   private accessToken: string;
   private projectId: string;
+  private apiBaseUrl: string;
 
-  constructor(accessToken: string, projectId: string) {
+  constructor(accessToken: string, projectId: string, apiBaseUrl = DEFAULT_BASE_URL) {
     this.accessToken = accessToken;
     this.projectId = projectId;
+    this.apiBaseUrl = apiBaseUrl.replace(/\/+$/, '');
   }
 
   private get headers(): Record<string, string> {
@@ -50,7 +52,7 @@ export class ApidogClient {
   // --- Low-level HTTP with retry ---
 
   private async apiCall<T>(path: string, body: unknown): Promise<T> {
-    const url = `${BASE_URL}/v1/projects/${this.projectId}${path}`;
+    const url = `${this.apiBaseUrl}/v1/projects/${this.projectId}${path}`;
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       const res = await fetch(url, {
@@ -110,7 +112,6 @@ export class ApidogClient {
       schemaOverwriteBehavior: opts.schemaOverwriteBehavior ?? 'OVERWRITE_EXISTING',
       updateFolderOfChangedEndpoint: opts.updateFolderOfChangedEndpoint ?? false,
       prependBasePath: opts.prependBasePath ?? false,
-      moduleId,
     };
 
     if (opts.deleteUnmatchedResources) {
@@ -119,6 +120,7 @@ export class ApidogClient {
 
     return this.apiCall<ApidogImportResult>('/import-openapi?locale=en-US', {
       input: typeof spec === 'string' ? spec : JSON.stringify(spec),
+      moduleId,
       options: importOptions,
     });
   }
@@ -216,11 +218,11 @@ export class ApidogClient {
     const importOptions: Record<string, unknown> = {
       endpointOverwriteBehavior: opts.endpointOverwriteBehavior ?? 'KEEP_EXISTING',
       endpointCaseOverwriteBehavior: opts.endpointCaseOverwriteBehavior ?? 'KEEP_EXISTING',
-      moduleId,
     };
 
     return this.apiCall<ApidogImportResult>('/import-postman-collection?locale=en-US', {
       input: typeof collection === 'string' ? collection : JSON.stringify(collection),
+      moduleId,
       options: importOptions,
     });
   }

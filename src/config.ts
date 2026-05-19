@@ -9,6 +9,7 @@ export interface ProjectConfig {
 
 export interface Config {
   accessToken: string;
+  apiBaseUrl?: string;
   projects: ProjectConfig[];
 }
 
@@ -20,6 +21,7 @@ interface FileProjectEntry {
 
 interface FileConfig {
   accessToken?: string;
+  apiBaseUrl?: string;
   projectId?: string | number;
   modules?: Record<string, number>;
   projects?: FileProjectEntry[];
@@ -116,6 +118,7 @@ export function loadConfig(extraRoots: string[] = []): Config {
   if (!accessToken) {
     throw new Error('accessToken is required — set APIDOG_ACCESS_TOKEN env or add "accessToken" to .apidog.json');
   }
+  const apiBaseUrl = process.env.APIDOG_API_BASE_URL || file?.apiBaseUrl;
 
   const fileProjects = file ? parseFileProjects(file) : [];
   const envProject = buildEnvProject();
@@ -135,7 +138,7 @@ export function loadConfig(extraRoots: string[] = []): Config {
     }
   }
 
-  return { accessToken, projects };
+  return { accessToken, apiBaseUrl, projects };
 }
 
 export function resolveProject(config: Config, name?: string): ProjectConfig {

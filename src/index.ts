@@ -45,7 +45,7 @@ async function ensureConfig(): Promise<Config> {
   _config = loadConfig(roots);
 
   for (const p of _config.projects) {
-    _clients.set(p.name, new ApidogClient(_config.accessToken, p.projectId));
+    _clients.set(p.name, new ApidogClient(_config.accessToken, p.projectId, _config.apiBaseUrl));
   }
 
   const summary = _config.projects
